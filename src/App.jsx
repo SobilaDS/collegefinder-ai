@@ -420,6 +420,55 @@ export default function CollegeAdvisor(){
           {filtered.map((c,i)=><CollegeCard key={c.name} college={c} index={i}/>)}
           {filtered.length===0&&<p style={{fontFamily:F.body,fontSize:14,color:T.textLight,textAlign:"center",padding:40}}>No schools in this tier — try "All".</p>}
           <div style={{marginTop:28,padding:"22px 26px",background:T.white,borderRadius:20,border:`1px solid ${T.border}`,boxShadow:T.cardShadow}}><h3 style={{fontFamily:F.display,fontSize:16,fontWeight:700,color:T.navy,marginBottom:12}}>What To Do Next</h3><p style={{fontFamily:F.body,fontSize:13,color:T.textMid,lineHeight:1.9,margin:0,whiteSpace:"pre-line"}}>{results.nextSteps}</p></div>
+
+          {/* Download & Start Over */}
+          <div style={{display:"flex",justifyContent:"center",gap:12,marginTop:28,flexWrap:"wrap"}}>
+            <button onClick={()=>{
+              const cols = results.colleges || [];
+              const name = answers.name || "Student";
+              let csv = "Name,Location,Tier,Match Score,Your Chances,Accept Rate,Tuition (In-State),Tuition (Out-State),Financial Aid,Rank,Campus Energy,Social Life,Stress Level,Internships,Food,Personality Fit\n";
+              cols.forEach(c => {
+                const v = c.vibe || {};
+                csv += `"${c.name}","${c.location}","${c.tier}",${c.matchScore}%,${c.admissionChance}%,${c.acceptRate}%,$${c.tuitionLow},$${c.tuitionHigh},${c.aid},#${c.rank},${v.campusEnergy}/10,${v.socialLife}/10,${v.stressCulture}/10,${v.internships}/10,${v.food}/10,"${(v.personalityFit||"").replace(/"/g,"'")}"\n`;
+              });
+              csv += `\n"Summary","${(results.summary||"").replace(/"/g,"'")}"\n`;
+              csv += `"Generated for","${name}"\n`;
+              csv += `"Date","${new Date().toLocaleDateString()}"\n`;
+              const blob = new Blob([csv], {type:"text/csv"});
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `CollegeFinder_Results_${name}.csv`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }} style={{padding:"12px 28px",fontSize:14,fontFamily:F.body,fontWeight:600,background:T.teal,border:"none",borderRadius:50,color:"#FFF",cursor:"pointer",boxShadow:"0 2px 12px rgba(46,196,182,0.3)"}}>
+              📥 Download Results (CSV)
+            </button>
+            <button onClick={()=>{
+              const cols = results.colleges || [];
+              const name = answers.name || "Student";
+              const v = (c) => c.vibe || {};
+              let pdf = `COLLEGEFINDER AI — YOUR MATCHES\n${"═".repeat(50)}\nGenerated for: ${name}\nDate: ${new Date().toLocaleDateString()}\n\n${results.summary || ""}\n\n${"─".repeat(50)}\n\n`;
+              cols.forEach((c,i) => {
+                const vb = v(c);
+                pdf += `${i+1}. ${c.name} (${c.tier})\n`;
+                pdf += `   📍 ${c.location} | 💰 $${(c.tuitionLow/1000).toFixed(0)}k-$${(c.tuitionHigh/1000).toFixed(0)}k/yr | #${c.rank} ranked\n`;
+                pdf += `   Match: ${c.matchScore}% | Your Chances: ${c.admissionChance}% | Accept Rate: ${c.acceptRate}%\n`;
+                pdf += `   Aid: ${c.aid} | Energy: ${vb.campusEnergy}/10 | Social: ${vb.socialLife}/10 | Food: ${vb.food}/10\n`;
+                pdf += `   "${vb.personalityFit || ""}"\n\n`;
+              });
+              pdf += `${"─".repeat(50)}\nNEXT STEPS\n${results.nextSteps || ""}\n\n— CollegeFinder AI | collegefinderai.com\n`;
+              const blob = new Blob([pdf], {type:"text/plain"});
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `CollegeFinder_Results_${name}.txt`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }} style={{padding:"12px 28px",fontSize:14,fontFamily:F.body,fontWeight:600,background:T.white,border:`1px solid ${T.border}`,borderRadius:50,color:T.textMid,cursor:"pointer"}}>
+              📄 Download Report (TXT)
+            </button>
+          </div>
         </div>)}
       </div>
     </div>
