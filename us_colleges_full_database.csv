@@ -1,0 +1,141 @@
+Name,City,State,Region,Type,Enrollment,Acceptance_Rate_Pct,SAT_Avg,ACT_Avg,Tuition_In_State,Tuition_Out_State,Avg_Net_Price,Retention_Rate_Pct,Graduation_Rate_Pct,Median_Earnings_10yr,Median_Debt,Pell_Grant_Rate_Pct,Female_Pct,HBCU,Womens_College,Locale,Carnegie_Class,Highlights
+Harvard University,Cambridge,MA,Northeast,N,31120,3,1530,35,54269,54269,13000,97,97,95114,14000,17,F,N,N,City,R1,#1 National University
+Princeton University,Princeton,NJ,Northeast,N,8623,4,1520,34,57410,57410,11800,98,97,90200,11000,16,F,N,N,Suburb,R1,#4 National University
+Yale University,New Haven,CT,Northeast,N,14776,5,1520,34,62250,62250,16500,97,97,89700,13000,17,F,N,N,City,R1,#5 National University
+Columbia University,New York,NY,Northeast,N,36649,4,1520,35,65524,65524,17000,96,96,91800,18000,22,F,N,N,City,R1,#12 National University
+University of Pennsylvania,Philadelphia,PA,Northeast,N,27700,6,1510,34,61710,61710,20000,97,96,99200,16000,14,F,N,N,City,R1,Wharton School
+Brown University,Providence,RI,Northeast,N,11320,5,1510,34,62680,62680,17000,97,96,76100,14500,14,F,N,N,City,R1,Open curriculum
+Dartmouth College,Hanover,NH,Northeast,N,6600,6,1500,34,62430,62430,16000,97,96,82200,17000,16,F,N,N,Town,R1,Outdoor culture
+Cornell University,Ithaca,NY,Northeast,N,25898,8,1490,34,62456,62456,26000,97,95,82800,17000,20,F,N,N,Town,R1,Engineering & agriculture
+MIT,Cambridge,MA,Northeast,N,11858,4,1540,36,57986,57986,19500,97,95,124600,13500,18,F,N,N,City,R1,#2 National University
+Stanford University,Stanford,CA,West Coast,N,17680,4,1530,35,56169,56169,12000,98,96,104600,11200,16,F,N,N,Suburb,R1,Silicon Valley
+Caltech,Pasadena,CA,West Coast,N,2397,3,1555,36,60816,60816,16000,97,94,97400,11000,13,F,N,N,City,R2,NASA JPL
+Duke University,Durham,NC,Southeast,N,17620,6,1500,34,62688,62688,16500,97,96,87100,14000,15,F,N,N,City,R1,Blue Devil pride
+University of Chicago,Chicago,IL,Midwest,N,18452,5,1520,35,62940,62940,18000,97,95,81200,17000,14,F,N,N,City,R1,Economics powerhouse
+Northwestern University,Evanston,IL,Midwest,N,23161,7,1500,34,62391,62391,22000,96,95,76100,17000,14,F,N,N,Suburb,R1,Medill journalism
+Johns Hopkins University,Baltimore,MD,Northeast,N,27810,6,1510,35,60480,60480,19000,97,94,76600,15000,15,F,N,N,City,R1,#1 research funding
+Rice University,Houston,TX,Southwest,N,8285,8,1510,35,54100,54100,14000,97,94,76700,14000,16,F,N,N,City,R1,Residential colleges
+Vanderbilt University,Nashville,TN,Southeast,N,13800,7,1510,35,60348,60348,22000,97,94,72000,18000,13,F,N,N,City,R1,Nashville access
+Washington University in St. Louis,St. Louis,MO,Midwest,N,16100,11,1510,34,60590,60590,23000,96,94,71000,17000,13,F,N,N,Suburb,R1,Top med school
+Emory University,Atlanta,GA,Southeast,N,15252,11,1460,33,57948,57948,25000,95,91,68500,19000,18,F,N,N,City,R1,CDC partnership
+Georgetown University,Washington,DC,Southeast,N,20037,12,1470,34,61542,61542,24000,96,94,82200,17000,12,F,N,N,City,R1,Foreign service
+University of Notre Dame,Notre Dame,IN,Midwest,N,13139,13,1470,34,59502,59502,24000,96,96,78500,14000,11,F,N,N,Suburb,R1,Fighting Irish
+Carnegie Mellon University,Pittsburgh,PA,Northeast,N,16350,11,1480,34,60814,60814,28000,95,92,98800,17000,16,F,N,N,City,R1,Top CS/robotics
+USC,Los Angeles,CA,West Coast,N,49500,12,1440,33,64726,64726,30000,96,92,74800,23000,21,F,N,N,City,R1,Film school legacy
+NYU,New York,NY,Northeast,N,59144,13,1430,33,58168,58168,36000,93,88,65800,27000,22,F,N,N,City,R1,Heart of NYC
+Tufts University,Medford,MA,Northeast,N,12800,10,1450,34,63000,63000,25000,96,93,72500,16000,13,F,N,N,Suburb,R1,International relations
+Wake Forest University,Winston-Salem,NC,Southeast,N,8942,20,1420,33,60710,60710,28000,94,91,67200,19000,9,F,N,N,City,R1,Pro Humanitate
+Boston College,Chestnut Hill,MA,Northeast,N,15200,17,1430,34,62484,62484,27000,95,93,73800,17000,10,F,N,N,Suburb,R1,Jesuit values
+Boston University,Boston,MA,Northeast,N,37106,14,1410,33,62360,62360,32000,93,89,66100,25000,17,F,N,N,City,R1,Heart of Boston
+Northeastern University,Boston,MA,Northeast,N,22342,7,1440,34,58000,58000,30000,96,91,73500,20000,13,F,N,N,City,R1,#1 co-op program
+Brandeis University,Waltham,MA,Northeast,N,6200,32,1380,32,60000,60000,28000,93,89,61400,18000,18,F,N,N,Suburb,R1,Social justice
+Case Western Reserve,Cleveland,OH,Midwest,N,12700,30,1410,33,56500,56500,26000,93,84,70200,22000,17,F,N,N,City,R1,Cleveland Clinic
+University of Rochester,Rochester,NY,Northeast,N,12000,34,1380,32,59600,59600,28000,93,85,62800,21000,19,F,N,N,City,R1,Eastman Music
+Tulane University,New Orleans,LA,Southeast,N,14400,13,1400,33,60000,60000,30000,93,87,58400,20000,15,F,N,N,City,R1,NOLA culture
+Fordham University,New York,NY,Northeast,N,17000,46,1350,31,58082,58082,30000,91,82,62600,24000,22,F,N,N,City,R1,NYC Jesuit
+American University,Washington,DC,Southeast,N,14500,41,1340,31,53000,53000,32000,88,80,60900,25000,15,F,N,N,City,R1,DC policy hub
+UC Berkeley,Berkeley,CA,West Coast,P,45307,12,1425,33,14312,44066,16000,97,93,78200,14000,30,F,N,N,City,R1,Public Ivy
+UCLA,Los Angeles,CA,West Coast,P,47310,9,1400,32,13401,43939,12500,97,92,69000,16000,33,F,N,N,City,R1,Bruin athletics
+University of Michigan,Ann Arbor,MI,Midwest,P,48090,18,1410,33,17786,57273,17000,97,93,74400,18000,17,F,N,N,City,R1,Big Ten spirit
+University of Virginia,Charlottesville,VA,Southeast,P,26012,19,1420,33,19814,55914,16000,97,94,68800,19000,13,F,N,N,City,R1,Founded by Jefferson
+Georgia Tech,Atlanta,GA,Southeast,P,44891,17,1420,33,12682,33964,14000,97,92,89000,21000,14,F,N,N,City,R1,Top engineering
+UNC Chapel Hill,Chapel Hill,NC,Southeast,P,31641,17,1360,31,8998,38338,11000,97,91,55600,18000,19,F,N,N,City,R1,Tar Heel tradition
+University of Florida,Gainesville,FL,Southeast,P,56567,23,1370,31,6380,28658,10000,96,90,54800,16000,27,F,N,N,City,R1,Gator Nation
+University of Illinois,Champaign,IL,Midwest,P,56299,45,1370,32,16862,36068,16000,93,87,62400,20000,21,F,N,N,City,R1,CS powerhouse
+University of Washington,Seattle,WA,West Coast,P,52434,48,1360,31,12076,40740,10000,94,85,61100,17000,23,F,N,N,City,R1,Tech pipeline
+UT Austin,Austin,TX,Southwest,P,53082,29,1370,31,11448,41070,14000,95,88,60200,20000,23,F,N,N,City,R1,Longhorn pride
+UW-Madison,Madison,WI,Midwest,P,49880,49,1370,31,10796,39427,14000,95,89,58700,20000,16,F,N,N,City,R1,Badger game days
+Ohio State University,Columbus,OH,Midwest,P,61369,53,1330,30,11936,35019,15000,94,84,54700,22000,22,F,N,N,City,R1,Buckeye nation
+University of Maryland,College Park,MD,Northeast,P,41200,44,1370,32,11233,38636,14000,95,88,64200,19000,20,F,N,N,Suburb,R1,DC access
+Purdue University,West Lafayette,IN,Midwest,P,50884,53,1300,29,9992,28794,13000,92,83,57800,20000,22,F,N,N,City,R1,Engineering powerhouse
+Virginia Tech,Blacksburg,VA,Southeast,P,38200,57,1290,29,14726,36090,15000,93,85,58200,22000,18,F,N,N,Town,R1,Hokie spirit
+Texas A&M University,College Station,TX,Southwest,P,74829,57,1270,28,12417,40607,16000,92,83,55100,21000,25,F,N,N,City,R1,Aggie traditions
+Penn State,State College,PA,Northeast,P,88200,55,1250,28,18898,38651,18000,92,86,56600,25000,20,F,N,N,City,R1,Happy Valley
+University of Minnesota,Minneapolis,MN,Midwest,P,54955,75,1340,30,15027,35238,15000,93,83,53200,21000,25,F,N,N,City,R1,Twin Cities
+Rutgers University,New Brunswick,NJ,Northeast,P,50411,66,1310,29,16687,35948,17000,92,82,56800,22000,33,F,N,N,City,R1,Big Ten
+Michigan State University,East Lansing,MI,Midwest,P,50019,72,1200,26,14750,42090,17000,90,82,51000,22000,23,F,N,N,City,R1,Spartans spirit
+UC San Diego,La Jolla,CA,West Coast,P,42875,24,1380,32,14312,44066,14000,94,88,64600,16000,35,F,N,N,Suburb,R1,Biotech hub
+UC Davis,Davis,CA,West Coast,P,40050,37,1280,29,14494,44408,15000,92,86,56300,17000,33,F,N,N,City,R1,#1 vet school
+UC Santa Barbara,Santa Barbara,CA,West Coast,P,26314,26,1340,31,14391,44145,15000,92,83,56100,18000,34,F,N,N,Suburb,R1,Beach campus
+UC Irvine,Irvine,CA,West Coast,P,36908,21,1300,30,13944,43938,10000,94,85,59400,16000,39,F,N,N,Suburb,R1,Most diverse UC
+University of Pittsburgh,Pittsburgh,PA,Northeast,P,34820,52,1330,30,19080,36584,16000,92,83,52200,24000,25,F,N,N,City,R1,UPMC partner
+University of Connecticut,Storrs,CT,Northeast,P,32257,55,1310,30,16880,41114,17000,93,84,57800,22000,18,F,N,N,Town,R1,Husky basketball
+Clemson University,Clemson,SC,Southeast,P,27341,43,1310,30,15558,39498,18000,93,84,52800,24000,16,F,N,N,Town,R1,Tiger pride
+University of Iowa,Iowa City,IA,Midwest,P,30448,83,1220,26,9942,32321,14000,87,74,48200,22000,25,F,N,N,City,R1,Writers Workshop
+University of Colorado Boulder,Boulder,CO,Southwest,P,37000,80,1260,28,12500,40000,16000,89,73,52800,22000,17,F,N,N,City,R1,Flatirons campus
+University of South Carolina,Columbia,SC,Southeast,P,35364,68,1240,27,12816,35326,14000,89,77,45600,24000,26,F,N,N,City,R1,Gamecock spirit
+University of Tennessee,Knoxville,TN,Southeast,P,32610,73,1210,27,13264,31664,14000,87,73,46500,23000,28,F,N,N,City,R1,Vol Nation
+University of Oregon,Eugene,OR,West Coast,P,22640,86,1210,26,13666,40866,15000,86,73,47800,22000,21,F,N,N,City,R1,Nike connections
+University of Nebraska,Lincoln,NE,Midwest,P,23805,80,1180,25,9242,26610,12000,84,72,47500,21000,24,F,N,N,City,R1,Husker pride
+University of Kansas,Lawrence,KS,Midwest,P,27000,88,1170,25,11148,28580,12000,83,67,46200,22000,26,F,N,N,City,R1,Rock Chalk
+University of Missouri,Columbia,MO,Midwest,P,31014,81,1180,25,11502,29868,13000,85,72,46700,22000,25,F,N,N,City,R1,#1 journalism
+Oregon State University,Corvallis,OR,West Coast,P,33119,82,1200,26,12096,33120,12000,84,67,51300,21000,27,F,N,N,Town,R1,Forestry leader
+University of Oklahoma,Norman,OK,Southwest,P,28000,83,1180,25,5738,24443,11000,84,70,45800,21000,28,F,N,N,City,R1,Sooner pride
+University of Kentucky,Lexington,KY,Southeast,P,31000,90,1160,25,12360,32194,12000,84,68,43700,21000,29,F,N,N,City,R1,Wildcat basketball
+Arizona State University,Tempe,AZ,Southwest,P,78200,88,1210,26,12158,31200,10000,88,67,51200,18000,34,F,N,N,City,R1,#1 Innovation
+Indiana University,Bloomington,IN,Midwest,P,47527,80,1220,27,11164,38334,13000,89,79,47600,22000,24,F,N,N,City,R1,Kelley Business
+University of Alabama,Tuscaloosa,AL,Southeast,P,38563,80,1190,26,11580,32400,15000,88,72,43500,23000,28,F,N,N,City,R1,Roll Tide
+Iowa State University,Ames,IA,Midwest,P,30708,91,1180,25,9854,25320,12000,87,74,51200,22000,23,F,N,N,City,R1,Engineering value
+Colorado State University,Fort Collins,CO,Southwest,P,34000,85,1180,25,12596,32596,13000,84,67,47900,21000,24,F,N,N,City,R1,Best college town
+San Diego State,San Diego,CA,West Coast,P,36600,39,1210,26,8138,20018,10000,88,74,52400,18000,35,F,N,N,City,R1,San Diego lifestyle
+Temple University,Philadelphia,PA,Northeast,P,34000,80,1170,25,19464,35636,16000,85,68,48200,25000,38,F,N,N,City,R1,Fox Business
+George Mason University,Fairfax,VA,Southeast,P,39142,89,1180,26,12966,37280,14000,87,71,56600,21000,35,F,N,N,Suburb,R1,DC metro access
+University of Vermont,Burlington,VT,Northeast,P,13600,63,1260,29,18802,45250,16000,88,76,49800,24000,17,F,N,N,City,R1,Burlington lifestyle
+Williams College,Williamstown,MA,Northeast,N,2185,9,1480,34,61070,61070,15000,97,95,68100,10000,15,F,N,N,Rural,Baccalaureate,#1 Liberal Arts
+Amherst College,Amherst,MA,Northeast,N,1971,8,1490,34,62660,62660,16000,96,95,67400,12000,21,F,N,N,Town,Baccalaureate,#2 Liberal Arts
+Swarthmore College,Swarthmore,PA,Northeast,N,1620,7,1490,34,58450,58450,17000,96,93,64200,13000,15,F,N,N,Suburb,Baccalaureate,#3 Liberal Arts
+Pomona College,Claremont,CA,West Coast,N,1791,7,1470,34,58972,58972,12000,97,93,55400,12000,18,F,N,N,Suburb,Baccalaureate,Claremont consortium
+Wellesley College,Wellesley,MA,Northeast,N,2500,13,1430,33,60000,60000,19000,95,91,59400,14000,17,T,N,Y,Suburb,Baccalaureate,Women's college
+Bowdoin College,Brunswick,ME,Northeast,N,1900,9,1440,33,60500,60500,18000,96,94,60200,12000,14,F,N,N,Town,Baccalaureate,Best campus food
+Middlebury College,Middlebury,VT,Northeast,N,2750,15,1400,33,60250,60250,20000,95,92,56000,16000,12,F,N,N,Town,Baccalaureate,Best languages
+Carleton College,Northfield,MN,Midwest,N,2097,16,1430,33,61236,61236,22000,96,93,52600,16000,14,F,N,N,Town,Baccalaureate,Quirky culture
+Grinnell College,Grinnell,IA,Midwest,N,1740,11,1360,32,59312,59312,19000,92,88,50200,15000,20,F,N,N,Town,Baccalaureate,$2B endowment
+Kenyon College,Gambier,OH,Midwest,N,1850,36,1330,31,63340,63340,28000,91,87,47200,22000,12,F,N,N,Rural,Baccalaureate,Creative writing
+College of Wooster,Wooster,OH,Midwest,N,2000,58,1220,28,54000,54000,26000,84,73,44100,24000,18,F,N,N,Town,Baccalaureate,Independent study
+University of Richmond,Richmond,VA,Southeast,N,3200,24,1370,32,58370,58370,24000,94,87,61400,18000,14,F,N,N,Suburb,Baccalaureate,Gorgeous campus
+RISD,Providence,RI,Northeast,N,2620,20,1300,30,58690,58690,28000,93,89,42600,22000,15,F,N,N,City,Special,#1 Art & Design
+Babson College,Wellesley,MA,Northeast,N,3750,26,1310,30,54944,54944,28000,95,90,82600,20000,10,F,N,N,Suburb,Special,#1 Entrepreneurship
+Cooper Union,New York,NY,Northeast,N,950,13,1420,33,24000,24000,16000,92,86,66500,10000,19,F,N,N,City,Special,Half-tuition scholarship
+Harvey Mudd College,Claremont,CA,West Coast,N,900,13,1510,35,60942,60942,20000,97,92,97400,14000,12,F,N,N,Suburb,Baccalaureate,STEM liberal arts
+Santa Clara University,Santa Clara,CA,West Coast,N,9400,48,1380,32,56832,56832,30000,94,89,78600,22000,14,F,N,N,Suburb,Masters,Silicon Valley
+Gonzaga University,Spokane,WA,West Coast,N,7600,62,1280,29,49000,49000,26000,93,86,55100,23000,15,F,N,N,City,Masters,Zag basketball
+Drexel University,Philadelphia,PA,Northeast,N,24800,75,1280,29,56238,56238,28000,87,73,60200,26000,23,F,N,N,City,R1,Co-op program
+University of Denver,Denver,CO,Southwest,N,12900,57,1280,29,55000,55000,28000,88,76,55800,23000,15,F,N,N,City,R1,Ski culture
+Howard University,Washington,DC,Southeast,N,13000,34,1150,25,30986,30986,20000,86,66,52400,25000,58,F,Y,N,City,R1,Top HBCU
+Spelman College,Atlanta,GA,Southeast,N,2300,30,1130,24,30814,30814,18000,89,74,43200,26000,60,T,Y,Y,City,Baccalaureate,HBCU for Women
+Morehouse College,Atlanta,GA,Southeast,N,2600,38,1100,23,29468,29468,18000,80,60,39800,28000,62,F,Y,N,City,Baccalaureate,MLK alma mater
+Hampton University,Hampton,VA,Southeast,N,3800,42,1060,22,28000,28000,16000,72,52,39600,26000,55,F,Y,N,City,Masters,Virginia HBCU
+Florida A&M University,Tallahassee,FL,Southeast,P,9600,38,1050,21,5785,17725,10000,78,44,38400,24000,65,F,Y,N,City,R1,Top public HBCU
+North Carolina A&T,Greensboro,NC,Southeast,P,13200,55,1020,20,4217,16903,10000,80,48,40200,24000,64,F,Y,N,City,R1,Largest HBCU
+Smith College,Northampton,MA,Northeast,N,2550,25,1380,32,58400,58400,22000,91,87,49800,18000,22,T,N,Y,Town,Baccalaureate,Pioneer Valley
+Barnard College,New York,NY,Northeast,N,3100,9,1440,33,61500,61500,20000,96,92,59600,16000,19,T,N,Y,City,Baccalaureate,Columbia affiliate
+Bryn Mawr College,Bryn Mawr,PA,Northeast,N,1400,28,1380,32,57000,57000,23000,91,85,49200,19000,18,T,N,Y,Suburb,Baccalaureate,Tri-College Consortium
+University of Miami,Coral Gables,FL,Southeast,N,19096,28,1370,31,57194,57194,28000,93,84,57400,21000,20,F,N,N,Suburb,R1,Marine sciences
+Loyola University Chicago,Chicago,IL,Midwest,N,17000,70,1210,27,49546,49546,27000,86,75,49800,25000,26,F,N,N,City,R1,Lakefront campus
+Villanova University,Villanova,PA,Northeast,N,10800,23,1400,33,59850,59850,28000,96,91,72200,20000,9,F,N,N,Suburb,R1,Nova basketball
+Providence College,Providence,RI,Northeast,N,4900,42,1290,30,56400,56400,28000,90,85,55400,26000,11,F,N,N,City,Masters,Dominican friars
+Marquette University,Milwaukee,WI,Midwest,N,11400,82,1250,28,47000,47000,24000,88,80,52400,24000,19,F,N,N,City,R1,Jesuit mission
+Creighton University,Omaha,NE,Midwest,N,8800,72,1260,28,43700,43700,24000,89,80,54200,24000,16,F,N,N,City,Masters,Health sciences
+DePaul University,Chicago,IL,Midwest,N,21000,68,1170,25,42500,42500,22000,84,71,48600,22000,28,F,N,N,City,R1,Chicago urban
+Syracuse University,Syracuse,NY,Northeast,N,22900,53,1310,29,57000,57000,28000,90,82,56400,22000,18,F,N,N,City,R1,Newhouse Comm
+George Washington University,Washington,DC,Southeast,N,27000,43,1370,32,60000,60000,30000,91,82,66400,22000,12,F,N,N,City,R1,DC access
+Pepperdine University,Malibu,CA,West Coast,N,9600,42,1340,31,60000,60000,32000,92,84,60200,22000,15,F,N,N,Suburb,R1,Malibu campus
+Loyola Marymount University,Los Angeles,CA,West Coast,N,9900,42,1310,30,54000,54000,30000,91,82,57800,24000,16,F,N,N,City,Masters,LA campus
+Baylor University,Waco,TX,Southwest,N,20600,56,1270,29,51000,51000,26000,89,78,52400,24000,21,F,N,N,City,R1,Baptist heritage
+Southern Methodist University,Dallas,TX,Southwest,N,12000,53,1370,32,58000,58000,32000,92,82,66400,20000,10,F,N,N,City,R1,Highland Park
+Texas Christian University,Fort Worth,TX,Southwest,N,12100,40,1290,30,54000,54000,30000,91,80,55600,22000,11,F,N,N,City,R1,Horned Frogs
+University of San Diego,San Diego,CA,West Coast,N,9100,48,1290,29,54000,54000,28000,90,80,56200,24000,14,F,N,N,City,Masters,Beach access
+Elon University,Elon,NC,Southeast,N,7200,65,1240,28,40000,40000,22000,91,83,48200,22000,9,F,N,N,Town,Masters,Engaged learning
+College of the Holy Cross,Worcester,MA,Northeast,N,3200,32,1360,32,56000,56000,26000,94,91,62600,18000,10,F,N,N,City,Baccalaureate,Jesuit liberal arts
+Bucknell University,Lewisburg,PA,Northeast,N,3800,33,1340,31,61000,61000,30000,92,88,62000,20000,8,F,N,N,Town,Baccalaureate,PA liberal arts
+Colgate University,Hamilton,NY,Northeast,N,3200,15,1430,33,62500,62500,22000,95,91,64400,16000,10,F,N,N,Rural,Baccalaureate,Gorgeous campus
+Lafayette College,Easton,PA,Northeast,N,2800,32,1360,31,58000,58000,26000,93,88,64200,20000,10,F,N,N,City,Baccalaureate,Lehigh Valley
+University of Arizona,Tucson,AZ,Southwest,P,48600,87,1210,25,12748,37258,13000,84,64,48200,20000,30,F,N,N,City,R1,Space sciences
+University of New Hampshire,Durham,NH,Northeast,P,15400,80,1200,27,19682,38042,17000,86,73,49600,24000,17,F,N,N,Town,R1,Wildcat pride
+University of Delaware,Newark,DE,Northeast,P,24200,65,1270,29,14820,37110,15000,91,82,55400,22000,16,F,N,N,Suburb,R1,Blue Hen pride
+University of Massachusetts,Amherst,MA,Northeast,P,32000,60,1310,30,16952,37405,16000,91,81,53200,22000,20,F,N,N,Town,R1,Five Colleges
+Stony Brook University,Stony Brook,NY,Northeast,P,27000,47,1340,30,10556,28906,10000,90,76,62600,18000,37,F,N,N,Suburb,R1,STEM value
+University at Buffalo,Buffalo,NY,Northeast,P,32000,63,1250,27,10099,28439,12000,87,75,51800,20000,32,F,N,N,Suburb,R1,NY state value
+NC State University,Raleigh,NC,Southeast,P,37000,47,1320,30,9131,30886,12000,94,82,55000,20000,20,F,N,N,City,R1,Wolfpack
+University of Georgia,Athens,GA,Southeast,P,40700,39,1340,31,11180,30220,14000,95,88,51400,18000,21,F,N,N,City,R1,Bulldog nation
+Florida State University,Tallahassee,FL,Southeast,P,44700,25,1310,30,5656,21683,12000,94,84,49800,18000,25,F,N,N,City,R1,Seminole spirit
