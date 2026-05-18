@@ -420,7 +420,6 @@ export default function CollegeAdvisor(){
               </div>
             </div>
           )}
-          </div>
         </div>
 
         {/* Welcome — staggered entrance animations */}
