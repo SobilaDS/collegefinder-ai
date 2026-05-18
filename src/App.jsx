@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 
 // ─── CONFIG ─────────────────────────────────────────────────────────
 const API_KEY = "GN0y97QUZ7Cg8nwRMRgbHi4uOYmota7zSjQVdN6Q";
@@ -518,6 +519,7 @@ export default function CollegeAdvisor(){
           </div>
         </div>)}
       </div>
+      <SpeedInsights />
     </div>
   );
 }
