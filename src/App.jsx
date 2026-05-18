@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
+import { Analytics } from "@vercel/analytics/react";
 
 // ─── CONFIG ─────────────────────────────────────────────────────────
 const API_KEY = "GN0y97QUZ7Cg8nwRMRgbHi4uOYmota7zSjQVdN6Q";
@@ -471,6 +472,7 @@ export default function CollegeAdvisor(){
           </div>
         </div>)}
       </div>
+      <Analytics />
     </div>
   );
 }
