@@ -158,6 +158,51 @@ function classifyTier(c,gpa,sat){const g=GPA_MAP[gpa]||3,s=SAT_MAP[sat],gd=g-c.g
 function getAdmissionChance(c,gpa,sat){const g=GPA_MAP[gpa]||3,s=SAT_MAP[sat];let b=c.acceptRate;const gd=g-c.gpaMin;if(gd>=.2)b=Math.min(95,b*1.4);else if(gd<-.3)b=Math.max(2,b*.5);if(s!==null){const sd=s-c.satMin;if(sd>=50)b=Math.min(95,b*1.2);else if(sd<-150)b=Math.max(2,b*.6)}return Math.round(Math.max(2,Math.min(95,b)))}
 function generateReason(c,a){const m=(a.interests||[]).filter(i=>c.strengths.includes(i));let r=m.length>0?`Strong in ${m.slice(0,2).join(" and ").toLowerCase()}, matching your interests. `:`Offers diverse programs across many fields. `;r+=c.vibe.personalityFit;return r}
 
+// ─── FINANCIAL AID ELIGIBILITY ESTIMATOR ────────────────────────────
+const INCOME_MAP={"Under $30,000":25000,"$30,000 – $60,000":45000,"$60,000 – $100,000":80000,"$100,000 – $150,000":125000,"Over $150,000":175000,"Prefer not to say":null};
+
+function estimateAidEligibility(income){
+  if(income===null) return{pellEligible:"unknown",pellAmount:0,needBased:true,meritTip:true,label:"Could not estimate — income not provided"};
+  if(income<=30000) return{pellEligible:"very likely",pellAmount:7395,needBased:true,meritTip:true,label:"You very likely qualify for the maximum Pell Grant ($7,395/yr) plus significant need-based aid"};
+  if(income<=45000) return{pellEligible:"likely",pellAmount:5500,needBased:true,meritTip:true,label:"You likely qualify for a Pell Grant (~$4,000–$7,000/yr) and substantial need-based aid"};
+  if(income<=60000) return{pellEligible:"possible",pellAmount:3000,needBased:true,meritTip:true,label:"You may qualify for a partial Pell Grant and need-based institutional aid"};
+  if(income<=100000) return{pellEligible:"unlikely",pellAmount:0,needBased:true,meritTip:true,label:"Pell Grant is unlikely, but many schools offer need-based aid at this income level"};
+  if(income<=150000) return{pellEligible:"no",pellAmount:0,needBased:true,meritTip:true,label:"No Pell Grant, but top schools with large endowments still offer significant aid at this level"};
+  return{pellEligible:"no",pellAmount:0,needBased:false,meritTip:true,label:"Focus on merit scholarships, honors programs, and schools with strong merit aid packages"};
+}
+
+function estimateNetPrice(college, income){
+  if(income===null) return null;
+  const sticker = college.tuitionHigh || college.tuitionLow || 30000;
+  const totalCost = sticker + 15000; // tuition + room/board estimate
+  // Estimate discount based on income + school's aid level
+  let discount = 0;
+  if(college.aid==="generous"){
+    if(income<=30000) discount = 0.85;
+    else if(income<=60000) discount = 0.70;
+    else if(income<=100000) discount = 0.50;
+    else if(income<=150000) discount = 0.30;
+    else discount = 0.10;
+  } else if(college.aid==="moderate"){
+    if(income<=30000) discount = 0.65;
+    else if(income<=60000) discount = 0.50;
+    else if(income<=100000) discount = 0.30;
+    else if(income<=150000) discount = 0.15;
+    else discount = 0.05;
+  } else {
+    if(income<=30000) discount = 0.45;
+    else if(income<=60000) discount = 0.30;
+    else if(income<=100000) discount = 0.15;
+    else discount = 0.05;
+  }
+  // Public in-state is much cheaper
+  if(college.tuitionLow < 20000 && college.tuitionLow !== college.tuitionHigh){
+    const inStateCost = college.tuitionLow + 12000;
+    return Math.round(inStateCost * (1 - discount * 0.5));
+  }
+  return Math.round(totalCost * (1 - discount));
+}
+
 function getRecommendations(colleges,answers){
   const scored=colleges.map(c=>({...c,matchScore:scoreCollege(c,answers),tier:classifyTier(c,answers.gpa,answers.sat),admissionChance:getAdmissionChance(c,answers.gpa,answers.sat),reason:generateReason(c,answers)}));
   scored.sort((a,b)=>b.matchScore-a.matchScore);
@@ -177,10 +222,13 @@ function getRecommendations(colleges,answers){
   if((answers.budget||"").includes("aid"))steps.push("Use each school's Net Price Calculator — sticker price is almost never what you pay.");
   steps.push("Check Early Decision/Action deadlines — applying early can significantly boost your chances.");
   steps.push("Start your personal essay early. The best essays are authentic stories only you can tell.");
-  return{summary,colleges:out.slice(0,10).map(c=>({...c,badge:c.name===affordable?"Most Affordable":c.name===bestValue?"Best Value":null})),nextSteps:steps.join("\n\n")}
+  // Financial aid data
+  const incomeVal = INCOME_MAP[answers.income] || null;
+  const aidEligibility = estimateAidEligibility(incomeVal);
+  return{summary,colleges:out.slice(0,10).map(c=>({...c,badge:c.name===affordable?"Most Affordable":c.name===bestValue?"Best Value":null,estimatedNetPrice:estimateNetPrice(c,incomeVal)})),nextSteps:steps.join("\n\n"),aidEligibility,incomeVal}
 }
 
-// ─── QUESTIONS (now 10 with food) ───────────────────────────────────
+// ─── QUESTIONS (11 total) ────────────────────────────────────────────
 const QUESTIONS=[
   {id:"name",question:"First things first — what should we call you?",type:"text",placeholder:"Your first name",emoji:"👋",sub:"Let's make this personal."},
   {id:"gpa",question:"What's your GPA looking like?",type:"select",options:["Below 2.5","2.5 – 2.9","3.0 – 3.4","3.5 – 3.7","3.8 – 4.0","4.0+"],emoji:"📊",sub:"No judgment — this helps us find realistic matches."},
@@ -191,6 +239,7 @@ const QUESTIONS=[
   {id:"size",question:"What kind of campus feels right?",type:"select",options:["Small & intimate (under 5,000)","Mid-size (5,000 – 15,000)","Large university (15,000+)","No preference"],emoji:"🏫",sub:"Tiny seminars or massive lecture halls?"},
   {id:"location",question:"Where do you see yourself?",type:"multi",options:["Close to home (Midwest)","Northeast","Southeast / South","Midwest","Southwest / Mountain","West Coast","Anywhere in the US","Open to anywhere"],emoji:"📍",sub:"Pick all regions you're open to."},
   {id:"budget",question:"Let's talk money.",type:"select",options:["Need significant financial aid","Some aid would help","Budget is flexible","Not sure yet"],emoji:"💰",sub:"Real talk — we'll flag schools with strong aid."},
+  {id:"income",question:"What's your family's approximate household income?",type:"select",options:["Under $30,000","$30,000 – $60,000","$60,000 – $100,000","$100,000 – $150,000","Over $150,000","Prefer not to say"],emoji:"🏠",sub:"This is 100% private — never shared. It helps us estimate your Pell Grant eligibility and real cost after aid."},
   {id:"vibe",question:"What matters most to you?",type:"multi",options:["Strong academics / prestige","Great social life & campus culture","Research opportunities","Internship & career connections","Diversity & inclusion","Athletics & sports","Beautiful campus","Study abroad programs"],emoji:"🎯",sub:"Your priorities. Your rules."},
 ];
 
@@ -201,11 +250,14 @@ const fmt=n=>n>=1000?`$${(n/1000).toFixed(0)}k`:`$${n}`;
 
 function ProgressBar({current,total}){return(<div style={{width:"100%",maxWidth:560,margin:"0 auto 32px"}}><div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}><span style={{fontFamily:F.body,fontSize:12,color:T.textLight,letterSpacing:1.5,fontWeight:500}}>QUESTION {current} OF {total}</span><span style={{fontFamily:F.body,fontSize:12,color:T.teal,fontWeight:700}}>{Math.round((current/total)*100)}%</span></div><div style={{width:"100%",height:6,background:T.border,borderRadius:3,overflow:"hidden"}}><div style={{width:`${(current/total)*100}%`,height:"100%",background:`linear-gradient(90deg, ${T.teal}, #5DE8DA)`,borderRadius:3,transition:"width 0.5s cubic-bezier(0.22,1,0.36,1)"}}/></div></div>)}
 
-function QuestionCard({q,answer,setAnswer,onNext,onBack,index,total}){
+function QuestionCard({q,answer,setAnswer,onNext,onBack,onRestart,index,total}){
   const ok=q.type==="text"?(answer||"").trim().length>0:q.type==="multi"?(answer||[]).length>0:!!answer;
   const toggle=opt=>{const a=answer||[];setAnswer(a.includes(opt)?a.filter(x=>x!==opt):[...a,opt])};
   return(<div style={{animation:"fadeUp 0.5s ease-out",maxWidth:560,width:"100%",background:T.white,borderRadius:24,padding:"40px 36px",boxShadow:T.cardShadow,border:`1px solid ${T.border}`}}>
-    <div style={{fontSize:48,marginBottom:8}}>{q.emoji}</div>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+      <div style={{fontSize:48}}>{q.emoji}</div>
+      <button onClick={onRestart} style={{fontFamily:F.body,fontSize:12,color:T.textLight,background:"transparent",border:`1px solid ${T.border}`,borderRadius:50,padding:"6px 14px",cursor:"pointer",fontWeight:500,transition:"all 0.2s"}} onMouseEnter={e=>e.target.style.color=T.coral} onMouseLeave={e=>e.target.style.color=T.textLight}>↻ Start Over</button>
+    </div>
     <h2 style={{fontFamily:F.display,fontSize:26,fontWeight:700,color:T.textDark,marginBottom:4,lineHeight:1.3}}>{q.question}</h2>
     {q.sub&&<p style={{fontFamily:F.body,fontSize:14,color:T.textLight,marginBottom:28,marginTop:0}}>{q.sub}</p>}
     {q.type==="text"&&<input type="text" value={answer||""} onChange={e=>setAnswer(e.target.value)} placeholder={q.placeholder} onKeyDown={e=>e.key==="Enter"&&ok&&onNext()} autoFocus style={{width:"100%",padding:"16px 20px",fontSize:18,fontFamily:F.body,background:T.offWhite,border:`2px solid ${T.border}`,borderRadius:14,color:T.textDark,outline:"none",boxSizing:"border-box",transition:"border-color 0.3s"}} onFocus={e=>e.target.style.borderColor=T.teal} onBlur={e=>e.target.style.borderColor=T.border}/>}
@@ -243,7 +295,7 @@ function CollegeCard({college:c,index}){
       </div>
     </div>
     <div style={{display:"flex",gap:10,marginTop:16,flexWrap:"wrap"}}>
-      {[{l:"Your Chances",v:`${c.admissionChance}%`,clr:c.admissionChance>=50?T.green:c.admissionChance>=20?T.amber:T.rose},{l:"Accept Rate",v:`${c.acceptRate}%`,clr:T.textDark},{l:"Financial Aid",v:c.aid==="generous"?"Strong":c.aid==="moderate"?"Moderate":"Limited",clr:c.aid==="generous"?T.green:c.aid==="moderate"?T.amber:T.rose}].map((s,i)=>(
+      {[{l:"Your Chances",v:`${c.admissionChance}%`,clr:c.admissionChance>=50?T.green:c.admissionChance>=20?T.amber:T.rose},{l:"Accept Rate",v:`${c.acceptRate}%`,clr:T.textDark},{l:"Financial Aid",v:c.aid==="generous"?"Strong":c.aid==="moderate"?"Moderate":"Limited",clr:c.aid==="generous"?T.green:c.aid==="moderate"?T.amber:T.rose},{l:"Est. Net Price",v:c.estimatedNetPrice?`$${(c.estimatedNetPrice/1000).toFixed(0)}k/yr`:"N/A",clr:c.estimatedNetPrice&&c.estimatedNetPrice<20000?T.green:c.estimatedNetPrice&&c.estimatedNetPrice<35000?T.amber:T.textDark}].map((s,i)=>(
         <div key={i} style={{background:T.offWhite,borderRadius:12,padding:"10px 16px",flex:"1 1 auto",minWidth:85,border:`1px solid ${T.border}`}}><div style={{fontFamily:F.body,fontSize:10,color:T.textLight,textTransform:"uppercase",letterSpacing:.5,marginBottom:3,fontWeight:500}}>{s.l}</div><div style={{fontFamily:F.display,fontSize:16,fontWeight:700,color:s.clr}}>{s.v}</div></div>
       ))}
     </div>
@@ -261,6 +313,134 @@ function CollegeCard({college:c,index}){
     </div>)}
     {!expanded&&<div style={{fontFamily:F.body,fontSize:11,color:T.textLight,marginTop:12,textAlign:"center"}}>Tap to explore vibe profile & details ↓</div>}
   </div>);
+}
+
+// ─── REVIEW / FEEDBACK SECTION ──────────────────────────────────────
+const REVIEWS_KEY = "collegefinder-reviews";
+
+function StarRating({rating, onRate, size=24, interactive=true}) {
+  return (
+    <div style={{display:"flex",gap:4}}>
+      {[1,2,3,4,5].map(star=>(
+        <span key={star} onClick={()=>interactive&&onRate&&onRate(star)}
+          style={{fontSize:size,cursor:interactive?"pointer":"default",color:star<=rating?"#F59E0B":"#D1D5DB",transition:"all 0.15s",transform:star<=rating?"scale(1.1)":"scale(1)"}}>★</span>
+      ))}
+    </div>
+  );
+}
+
+function ReviewSection() {
+  const [reviews, setReviews] = useState([]);
+  const [loaded, setLoaded] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newRating, setNewRating] = useState(0);
+  const [newComment, setNewComment] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  useEffect(()=>{
+    (async()=>{
+      try{
+        const data = await window.storage.get(REVIEWS_KEY, true);
+        if(data&&data.value){setReviews(JSON.parse(data.value))}
+      }catch(e){}
+      setLoaded(true);
+    })();
+  },[]);
+
+  const submitReview = async()=>{
+    if(!newName.trim()||newRating===0||!newComment.trim()) return;
+    const review = {name:newName.trim(),rating:newRating,comment:newComment.trim(),date:new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}),id:Date.now()};
+    const updated = [review,...reviews].slice(0,50);
+    setReviews(updated);
+    try{await window.storage.set(REVIEWS_KEY,JSON.stringify(updated),true)}catch(e){}
+    setNewName("");setNewRating(0);setNewComment("");setSubmitted(true);setShowForm(false);
+    setTimeout(()=>setSubmitted(false),4000);
+  };
+
+  const avgRating = reviews.length>0?reviews.reduce((a,r)=>a+r.rating,0)/reviews.length:0;
+
+  return(
+    <div style={{animation:"fadeUp 0.7s ease-out 2.3s both",background:T.white,borderRadius:24,padding:"40px 32px",boxShadow:"0 4px 24px rgba(11,29,58,0.06)",border:`1px solid ${T.border}`,marginBottom:40}}>
+      <div style={{textAlign:"center",marginBottom:24}}>
+        <h2 style={{fontFamily:F.display,fontSize:24,fontWeight:700,color:T.navy,marginBottom:6}}>Student Reviews</h2>
+        {reviews.length>0&&(
+          <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:10}}>
+            <StarRating rating={Math.round(avgRating)} interactive={false} size={20}/>
+            <span style={{fontFamily:F.body,fontSize:14,color:T.textMid,fontWeight:600}}>{avgRating.toFixed(1)}</span>
+            <span style={{fontFamily:F.body,fontSize:13,color:T.textLight}}>({reviews.length} review{reviews.length!==1?"s":""})</span>
+          </div>
+        )}
+        {reviews.length===0&&loaded&&<p style={{fontFamily:F.body,fontSize:14,color:T.textLight}}>Be the first to leave a review!</p>}
+      </div>
+
+      {/* Existing reviews */}
+      {reviews.length>0&&(
+        <div style={{marginBottom:24,maxHeight:300,overflowY:"auto",paddingRight:8}}>
+          {reviews.slice(0,6).map((r)=>(
+            <div key={r.id} style={{background:T.offWhite,borderRadius:14,padding:"16px 20px",marginBottom:10,border:`1px solid ${T.border}`}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8,flexWrap:"wrap",gap:8}}>
+                <div style={{display:"flex",alignItems:"center",gap:10}}>
+                  <div style={{width:36,height:36,borderRadius:"50%",background:`linear-gradient(135deg, ${T.teal}, #5DE8DA)`,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:F.display,fontSize:14,fontWeight:700,color:"#FFF"}}>{r.name.charAt(0).toUpperCase()}</div>
+                  <div>
+                    <div style={{fontFamily:F.display,fontSize:14,fontWeight:600,color:T.navy}}>{r.name}</div>
+                    <div style={{fontFamily:F.body,fontSize:11,color:T.textLight}}>{r.date}</div>
+                  </div>
+                </div>
+                <StarRating rating={r.rating} interactive={false} size={16}/>
+              </div>
+              <p style={{fontFamily:F.body,fontSize:13,color:T.textMid,lineHeight:1.6,margin:0}}>{r.comment}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Success message */}
+      {submitted&&(
+        <div style={{textAlign:"center",padding:"12px 20px",background:"#ECFDF5",borderRadius:12,marginBottom:16,border:"1px solid #A7F3D0"}}>
+          <p style={{fontFamily:F.body,fontSize:14,color:T.green,margin:0,fontWeight:600}}>✓ Thank you for your review!</p>
+        </div>
+      )}
+
+      {/* Review form */}
+      {showForm?(
+        <div style={{background:T.offWhite,borderRadius:16,padding:"24px",border:`1px solid ${T.border}`}}>
+          <h3 style={{fontFamily:F.display,fontSize:16,fontWeight:700,color:T.navy,marginBottom:16}}>Leave Your Review</h3>
+          <div style={{marginBottom:16}}>
+            <label style={{fontFamily:F.body,fontSize:12,color:T.textLight,textTransform:"uppercase",letterSpacing:1,fontWeight:500,display:"block",marginBottom:6}}>Your Name</label>
+            <input type="text" value={newName} onChange={e=>setNewName(e.target.value)} placeholder="First name or nickname" maxLength={30}
+              style={{width:"100%",padding:"12px 16px",fontSize:14,fontFamily:F.body,background:T.white,border:`2px solid ${T.border}`,borderRadius:10,color:T.textDark,outline:"none",boxSizing:"border-box"}}
+              onFocus={e=>e.target.style.borderColor=T.teal} onBlur={e=>e.target.style.borderColor=T.border}/>
+          </div>
+          <div style={{marginBottom:16}}>
+            <label style={{fontFamily:F.body,fontSize:12,color:T.textLight,textTransform:"uppercase",letterSpacing:1,fontWeight:500,display:"block",marginBottom:6}}>Rating</label>
+            <StarRating rating={newRating} onRate={setNewRating} size={32}/>
+          </div>
+          <div style={{marginBottom:20}}>
+            <label style={{fontFamily:F.body,fontSize:12,color:T.textLight,textTransform:"uppercase",letterSpacing:1,fontWeight:500,display:"block",marginBottom:6}}>Your Experience</label>
+            <textarea value={newComment} onChange={e=>setNewComment(e.target.value)} placeholder="How was your experience using CollegeFinder AI?" maxLength={300} rows={3}
+              style={{width:"100%",padding:"12px 16px",fontSize:14,fontFamily:F.body,background:T.white,border:`2px solid ${T.border}`,borderRadius:10,color:T.textDark,outline:"none",boxSizing:"border-box",resize:"vertical"}}
+              onFocus={e=>e.target.style.borderColor=T.teal} onBlur={e=>e.target.style.borderColor=T.border}/>
+            <div style={{fontFamily:F.body,fontSize:11,color:T.textLight,marginTop:4,textAlign:"right"}}>{newComment.length}/300</div>
+          </div>
+          <div style={{display:"flex",gap:10}}>
+            <button onClick={submitReview} disabled={!newName.trim()||newRating===0||!newComment.trim()}
+              style={{padding:"12px 28px",fontSize:14,fontWeight:700,fontFamily:F.body,background:newName.trim()&&newRating>0&&newComment.trim()?T.teal:T.border,border:"none",borderRadius:50,color:newName.trim()&&newRating>0&&newComment.trim()?"#FFF":T.textLight,cursor:newName.trim()&&newRating>0&&newComment.trim()?"pointer":"not-allowed",transition:"all 0.2s"}}>Submit Review</button>
+            <button onClick={()=>setShowForm(false)}
+              style={{padding:"12px 20px",fontSize:14,fontFamily:F.body,background:"transparent",border:`1px solid ${T.border}`,borderRadius:50,color:T.textLight,cursor:"pointer"}}>Cancel</button>
+          </div>
+        </div>
+      ):(
+        <div style={{textAlign:"center"}}>
+          <button onClick={()=>setShowForm(true)}
+            style={{padding:"12px 32px",fontSize:14,fontWeight:600,fontFamily:F.body,background:T.navy,border:"none",borderRadius:50,color:"#FFF",cursor:"pointer",boxShadow:"0 2px 12px rgba(11,29,58,0.15)",transition:"all 0.2s"}}
+            onMouseEnter={e=>e.target.style.transform="translateY(-1px)"} onMouseLeave={e=>e.target.style.transform="translateY(0)"}>
+            ✍️ Write a Review
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 // ─── MAIN APP ───────────────────────────────────────────────────────
@@ -380,29 +560,30 @@ export default function CollegeAdvisor(){
         @keyframes gradientMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
         @keyframes spin{to{transform:rotate(360deg)}}
         @keyframes drawLine{from{width:0}to{width:80px}}
+        @keyframes capBounce{0%,100%{transform:translateY(0) rotate(-5deg)}25%{transform:translateY(-6px) rotate(0deg)}50%{transform:translateY(0) rotate(5deg)}75%{transform:translateY(-3px) rotate(0deg)}}
         ::selection{background:rgba(46,196,182,0.2)}
         input::placeholder{color:${T.textLight}}
         *{-webkit-tap-highlight-color:transparent}
       `}</style>
 
-      {/* HERO HEADER */}
+      {/* HEADER — dark theme throughout */}
       <div style={{width:"100%",background:`linear-gradient(160deg, #070E1A 0%, ${T.navy} 40%, ${T.navyLight} 100%)`,position:"relative",overflow:"hidden"}}>
-        {/* Subtle geometric accents instead of blobs */}
         <div style={{position:"absolute",top:0,left:0,right:0,bottom:0,pointerEvents:"none",overflow:"hidden"}}>
-          <div style={{position:"absolute",top:"10%",right:"8%",width:300,height:300,borderRadius:"50%",border:"1px solid rgba(46,196,182,0.06)",animation:"scaleIn 2s ease-out"}}/>
-          <div style={{position:"absolute",top:"15%",right:"12%",width:200,height:200,borderRadius:"50%",border:"1px solid rgba(46,196,182,0.04)",animation:"scaleIn 2.5s ease-out"}}/>
-          <div style={{position:"absolute",bottom:"5%",left:"5%",width:250,height:250,borderRadius:"50%",border:"1px solid rgba(242,107,94,0.04)",animation:"scaleIn 3s ease-out"}}/>
-          {/* Animated gradient line */}
+          <div style={{position:"absolute",top:"10%",right:"8%",width:300,height:300,borderRadius:"50%",border:"1px solid rgba(46,196,182,0.05)",animation:"scaleIn 2s ease-out"}}/>
+          <div style={{position:"absolute",bottom:"10%",left:"5%",width:250,height:250,borderRadius:"50%",border:"1px solid rgba(46,196,182,0.03)",animation:"scaleIn 3s ease-out"}}/>
           <div style={{position:"absolute",top:"50%",left:0,right:0,height:1,background:"linear-gradient(90deg, transparent, rgba(46,196,182,0.08), transparent)",animation:"shimmer 6s linear infinite",backgroundSize:"200% 100%"}}/>
         </div>
 
+        {/* Nav */}
         <div style={{maxWidth:720,margin:"0 auto",padding:"28px 24px 20px",position:"relative",zIndex:1}}>
-          {/* Centered header on welcome, top bar on questions/results */}
           {step===-1&&!results?(
-            <div style={{textAlign:"center",marginBottom:0}}>
-              <div style={{fontFamily:F.display,fontSize:36,fontWeight:800,color:T.white,letterSpacing:-.5,animation:"fadeUp 0.6s ease-out"}}>CollegeFinder <span style={{color:T.teal}}>AI</span></div>
-              <div style={{animation:"fadeIn 0.6s ease-out 0.3s both",marginTop:8}}>
-                <span style={{fontFamily:F.body,fontSize:11,color:"rgba(255,255,255,0.35)",background:"rgba(255,255,255,0.06)",padding:"4px 12px",borderRadius:50}}>
+            <div style={{textAlign:"center",animation:"fadeIn 0.5s ease-out"}}>
+              <div style={{display:"inline-flex",alignItems:"center",gap:14,justifyContent:"center"}}>
+                <span style={{fontSize:42,display:"inline-block",animation:"capBounce 2s ease-in-out infinite",filter:"drop-shadow(0 4px 12px rgba(46,196,182,0.3))"}}>🎓</span>
+                <span style={{fontFamily:F.display,fontSize:36,fontWeight:800,color:T.white,letterSpacing:-.5}}>CollegeFinder <span style={{color:T.teal}}>AI</span></span>
+              </div>
+              <div style={{marginTop:10}}>
+                <span style={{fontFamily:F.body,fontSize:11,color:"rgba(255,255,255,0.35)",background:"rgba(255,255,255,0.06)",padding:"4px 14px",borderRadius:50}}>
                   {apiStatus==="loading"&&<span style={{display:"inline-block",width:8,height:8,border:"2px solid rgba(255,255,255,0.2)",borderTopColor:T.teal,borderRadius:"50%",animation:"spin 0.8s linear infinite",marginRight:6,verticalAlign:"middle"}}/>}
                   {dbLabel}
                 </span>
@@ -410,7 +591,10 @@ export default function CollegeAdvisor(){
             </div>
           ):(
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:16,flexWrap:"wrap",gap:8}}>
-              <div style={{fontFamily:F.display,fontSize:22,fontWeight:800,color:T.white,letterSpacing:-.5}}>CollegeFinder <span style={{color:T.teal}}>AI</span></div>
+              <div style={{display:"flex",alignItems:"center",gap:8}}>
+                <span style={{fontSize:20}}>🎓</span>
+                <span style={{fontFamily:F.display,fontSize:20,fontWeight:800,color:T.white,letterSpacing:-.5}}>CollegeFinder<span style={{color:T.teal}}>AI</span></span>
+              </div>
               <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
                 <span style={{fontFamily:F.body,fontSize:11,color:"rgba(255,255,255,0.35)",background:"rgba(255,255,255,0.06)",padding:"4px 12px",borderRadius:50}}>
                   {apiStatus==="loading"&&<span style={{display:"inline-block",width:8,height:8,border:"2px solid rgba(255,255,255,0.2)",borderTopColor:T.teal,borderRadius:"50%",animation:"spin 0.8s linear infinite",marginRight:6,verticalAlign:"middle"}}/>}
@@ -422,31 +606,29 @@ export default function CollegeAdvisor(){
           )}
         </div>
 
-        {/* Welcome — staggered entrance animations */}
+        {/* Welcome hero */}
         {step===-1&&!results&&(
-          <div style={{textAlign:"center",maxWidth:600,margin:"0 auto",padding:"40px 24px 70px",position:"relative",zIndex:1}}>
-            <div style={{fontSize:72,marginBottom:24,animation:"scaleIn 0.8s cubic-bezier(0.34,1.56,0.64,1)",filter:"drop-shadow(0 8px 24px rgba(46,196,182,0.2))"}}>🎓</div>
+          <div style={{textAlign:"center",maxWidth:640,margin:"0 auto",padding:"50px 24px 70px",position:"relative",zIndex:1}}>
             <div style={{animation:"fadeUp 0.7s ease-out 0.2s both"}}>
-              <h1 style={{fontFamily:F.display,fontSize:34,fontWeight:700,color:T.white,lineHeight:1.15,marginBottom:0,letterSpacing:-1}}>AI-Powered College</h1>
+              <h1 style={{fontFamily:F.display,fontSize:40,fontWeight:800,color:T.white,lineHeight:1.15,marginBottom:0,letterSpacing:-1.5}}>AI-Powered College</h1>
             </div>
             <div style={{animation:"fadeUp 0.7s ease-out 0.4s both"}}>
-              <h1 style={{fontFamily:F.display,fontSize:34,fontWeight:700,lineHeight:1.15,marginBottom:20,letterSpacing:-1,background:`linear-gradient(135deg, ${T.teal}, #5DE8DA, ${T.teal})`,backgroundSize:"200% auto",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",animation:"gradientMove 4s ease infinite"}}>Matching, Personalized to You.</h1>
+              <h1 style={{fontFamily:F.display,fontSize:40,fontWeight:800,lineHeight:1.15,marginBottom:6,letterSpacing:-1.5,color:T.teal}}>Matching, Personalized to You.</h1>
             </div>
-            {/* Animated underline */}
-            <div style={{animation:"fadeIn 1s ease-out 0.6s both",display:"flex",justifyContent:"center",marginBottom:24}}>
-              <div style={{height:3,borderRadius:2,background:`linear-gradient(90deg, transparent, ${T.teal}, transparent)`,animation:"drawLine 1s ease-out 0.8s both"}}/>
+            <div style={{animation:"fadeIn 1s ease-out 0.6s both",display:"flex",justifyContent:"center",marginBottom:28}}>
+              <div style={{height:3,width:60,borderRadius:2,background:T.teal}}/>
             </div>
             <div style={{animation:"fadeUp 0.7s ease-out 0.7s both"}}>
-              <p style={{fontFamily:F.body,fontSize:17,color:"rgba(255,255,255,0.5)",lineHeight:1.7,marginBottom:16,maxWidth:460,marginLeft:"auto",marginRight:"auto"}}>Not just rankings and acceptance rates. We match you with schools where you'll actually <span style={{color:"#FFF",fontWeight:600}}>belong</span>.</p>
+              <p style={{fontFamily:F.body,fontSize:17,color:"rgba(255,255,255,0.5)",lineHeight:1.7,marginBottom:20,maxWidth:480,marginLeft:"auto",marginRight:"auto"}}>Not just rankings and acceptance rates. We match you with schools where you'll actually <span style={{color:"#FFF",fontWeight:600}}>belong</span>.</p>
             </div>
             <div style={{animation:"fadeUp 0.6s ease-out 0.9s both",display:"flex",justifyContent:"center",gap:8,marginBottom:40,flexWrap:"wrap"}}>
-              {["Campus energy","Social vibe","Stress culture","Food & dining","Personality fit"].map((t,i)=>(<span key={t} style={{fontFamily:F.body,fontSize:12,color:"rgba(255,255,255,0.4)",padding:"6px 16px",background:"rgba(255,255,255,0.04)",border:"1px solid rgba(255,255,255,0.08)",borderRadius:50,fontWeight:500,animation:`fadeIn 0.5s ease-out ${1+i*0.1}s both`}}>{t}</span>))}
+              {["Campus energy","Social vibe","Stress culture","Food & dining","Personality fit"].map((t,i)=>(<span key={t} style={{fontFamily:F.body,fontSize:12,color:"rgba(255,255,255,0.4)",padding:"6px 16px",background:"rgba(255,255,255,0.04)",border:"1px solid rgba(255,255,255,0.1)",borderRadius:50,fontWeight:500,animation:`fadeIn 0.5s ease-out ${1+i*0.1}s both`}}>{t}</span>))}
             </div>
             <div style={{animation:"scaleIn 0.6s cubic-bezier(0.34,1.56,0.64,1) 1.1s both"}}>
-              <button onClick={()=>setStep(0)} style={{padding:"18px 56px",fontSize:17,fontWeight:700,fontFamily:F.body,background:T.coral,border:"none",borderRadius:50,color:"#FFF",cursor:"pointer",boxShadow:"0 6px 30px rgba(242,107,94,0.4)",transition:"all 0.3s",letterSpacing:.3,position:"relative",overflow:"hidden"}} onMouseEnter={e=>{e.target.style.transform="translateY(-3px) scale(1.02)";e.target.style.boxShadow="0 10px 40px rgba(242,107,94,0.5)"}} onMouseLeave={e=>{e.target.style.transform="translateY(0) scale(1)";e.target.style.boxShadow="0 6px 30px rgba(242,107,94,0.4)"}}>Start Your Journey →</button>
+              <button onClick={()=>setStep(0)} style={{padding:"18px 64px",fontSize:18,fontWeight:700,fontFamily:F.body,background:T.coral,border:"none",borderRadius:50,color:"#FFF",cursor:"pointer",boxShadow:"0 6px 30px rgba(242,107,94,0.4)",transition:"all 0.3s",letterSpacing:.3}} onMouseEnter={e=>{e.target.style.transform="translateY(-3px) scale(1.02)";e.target.style.boxShadow="0 10px 40px rgba(242,107,94,0.5)"}} onMouseLeave={e=>{e.target.style.transform="translateY(0) scale(1)";e.target.style.boxShadow="0 6px 30px rgba(242,107,94,0.4)"}}>Start Your Journey →</button>
             </div>
             <div style={{animation:"fadeIn 0.6s ease-out 1.4s both"}}>
-              <p style={{fontFamily:F.body,fontSize:12,color:"rgba(255,255,255,0.2)",marginTop:24}}>10 questions · Instant results · Powered by U.S. Dept. of Education data</p>
+              <p style={{fontFamily:F.body,fontSize:12,color:"rgba(255,255,255,0.2)",marginTop:28}}>10 questions · Instant results · Powered by U.S. Dept. of Education data</p>
             </div>
             <div style={{animation:"fadeUp 0.6s ease-out 1.6s both",display:"flex",justifyContent:"center",gap:48,marginTop:36,flexWrap:"wrap"}}>
               {[{n:apiStatus==="loaded"?colleges.length.toLocaleString():"1,900+",l:"Colleges"},{n:"100%",l:"Free"},{n:"10",l:"Questions"},{n:"Instant",l:"Results"}].map((s,i)=>(<div key={i} style={{textAlign:"center",animation:`fadeUp 0.5s ease-out ${1.7+i*0.1}s both`}}><div style={{fontFamily:F.display,fontSize:28,fontWeight:800,color:T.teal}}>{s.n}</div><div style={{fontFamily:F.body,fontSize:11,color:"rgba(255,255,255,0.3)",fontWeight:500,marginTop:2,textTransform:"uppercase",letterSpacing:1}}>{s.l}</div></div>))}</div>
@@ -459,9 +641,83 @@ export default function CollegeAdvisor(){
 
       {/* CONTENT */}
       <div style={{width:"100%",maxWidth:720,padding:"0 24px",position:"relative",zIndex:1,marginTop:step===-1&&!results?0:-20}}>
-        {step>=0&&step<QUESTIONS.length&&!results&&(<div style={{display:"flex",justifyContent:"center",paddingTop:20,paddingBottom:40}}><QuestionCard q={QUESTIONS[step]} answer={answers[QUESTIONS[step].id]} setAnswer={setAnswer} onNext={onNext} onBack={onBack} index={step} total={QUESTIONS.length}/></div>)}
+
+        {/* What Makes Us Different — landing page only */}
+        {step===-1&&!results&&(
+          <div style={{animation:"fadeUp 0.7s ease-out 2s both",background:T.white,borderRadius:24,padding:"40px 32px",boxShadow:"0 4px 24px rgba(11,29,58,0.06)",border:`1px solid ${T.border}`,marginBottom:40,marginTop:20}}>
+            <h2 style={{fontFamily:F.display,fontSize:24,fontWeight:700,color:T.navy,textAlign:"center",marginBottom:8}}>Why Students Love CollegeFinder AI</h2>
+            <p style={{fontFamily:F.body,fontSize:14,color:T.textLight,textAlign:"center",marginBottom:32,maxWidth:450,marginLeft:"auto",marginRight:"auto"}}>Other tools match you on stats. We match you on who you actually are.</p>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(140px, 1fr))",gap:24}}>
+              {[
+                {icon:"⚡",color:"#7C3AED",bg:"#F3F0FF",title:"Culture & Vibe Matching",desc:"Campus energy, social life, stress culture, food quality — we score every school on the things that actually matter day-to-day."},
+                {icon:"💰",color:"#059669",bg:"#ECFDF5",title:"Financial Aid Estimator",desc:"Find out if you qualify for Pell Grants, need-based aid, and see your estimated net price at each school — not just sticker price."},
+                {icon:"🎯",color:"#2563EB",bg:"#EFF6FF",title:"Your Admission Chances",desc:"Get a personalized acceptance probability for every school based on your GPA, test scores, and each college's real admit rate."},
+                {icon:"🧠",color:"#E11D48",bg:"#FFF1F2",title:"Personality Fit Profiles",desc:"Every school gets a personality description — so you know if you'll vibe with the students, not just the curriculum."},
+              ].map((f,i)=>(
+                <div key={i} style={{textAlign:"center",animation:`fadeUp 0.5s ease-out ${2.1+i*0.15}s both`}}>
+                  <div style={{width:56,height:56,borderRadius:"50%",background:f.bg,display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 14px",fontSize:24}}>{f.icon}</div>
+                  <div style={{fontFamily:F.display,fontSize:14,fontWeight:700,color:T.navy,marginBottom:8}}>{f.title}</div>
+                  <p style={{fontFamily:F.body,fontSize:13,color:T.textMid,lineHeight:1.6,margin:0}}>{f.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Student Reviews & Feedback — landing page only */}
+        {step===-1&&!results&&<ReviewSection />}
+
+        {step>=0&&step<QUESTIONS.length&&!results&&(<div style={{display:"flex",justifyContent:"center",paddingTop:20,paddingBottom:40}}><QuestionCard q={QUESTIONS[step]} answer={answers[QUESTIONS[step].id]} setAnswer={setAnswer} onNext={onNext} onBack={onBack} onRestart={restart} index={step} total={QUESTIONS.length}/></div>)}
         {results&&(<div style={{paddingTop:12,paddingBottom:60,animation:"fadeUp 0.5s ease-out"}}>
           <div style={{background:T.white,border:`1px solid ${T.border}`,borderRadius:16,padding:"18px 22px",marginBottom:24,boxShadow:T.cardShadow}}><p style={{fontFamily:F.body,fontSize:14,color:T.textMid,lineHeight:1.7,margin:0}}>💡 {results.summary}</p></div>
+
+          {/* Financial Aid Eligibility Guide */}
+          {results.aidEligibility&&(
+            <div style={{background:T.white,border:`1px solid ${T.border}`,borderRadius:20,padding:"24px 28px",marginBottom:24,boxShadow:T.cardShadow}}>
+              <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16}}>
+                <span style={{fontSize:28}}>💰</span>
+                <h3 style={{fontFamily:F.display,fontSize:18,fontWeight:700,color:T.navy,margin:0}}>Your Financial Aid Snapshot</h3>
+              </div>
+              {/* Eligibility status */}
+              <div style={{background:results.aidEligibility.pellEligible==="very likely"||results.aidEligibility.pellEligible==="likely"?"#ECFDF5":results.aidEligibility.pellEligible==="possible"?"#FFFBEB":T.offWhite,borderRadius:14,padding:"16px 20px",marginBottom:16,border:`1px solid ${results.aidEligibility.pellEligible==="very likely"||results.aidEligibility.pellEligible==="likely"?"#A7F3D0":results.aidEligibility.pellEligible==="possible"?"#FDE68A":T.border}`}}>
+                <div style={{fontFamily:F.body,fontSize:12,color:T.textLight,textTransform:"uppercase",letterSpacing:1,fontWeight:600,marginBottom:6}}>Your Estimated Eligibility</div>
+                <div style={{fontFamily:F.body,fontSize:15,color:T.textDark,lineHeight:1.6,fontWeight:500}}>{results.aidEligibility.label}</div>
+              </div>
+              {/* Aid types breakdown */}
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:16}}>
+                <div style={{background:T.offWhite,borderRadius:12,padding:"14px 16px",border:`1px solid ${T.border}`}}>
+                  <div style={{fontFamily:F.body,fontSize:11,color:T.textLight,textTransform:"uppercase",letterSpacing:.8,fontWeight:500,marginBottom:4}}>Pell Grant</div>
+                  <div style={{fontFamily:F.display,fontSize:16,fontWeight:700,color:results.aidEligibility.pellEligible==="very likely"||results.aidEligibility.pellEligible==="likely"?T.green:results.aidEligibility.pellEligible==="possible"?T.amber:T.textLight}}>
+                    {results.aidEligibility.pellEligible==="very likely"?"Very Likely ✓":results.aidEligibility.pellEligible==="likely"?"Likely ✓":results.aidEligibility.pellEligible==="possible"?"Possible":results.aidEligibility.pellEligible==="unknown"?"Unknown":"Unlikely"}
+                  </div>
+                  {results.aidEligibility.pellAmount>0&&<div style={{fontFamily:F.body,fontSize:12,color:T.green,marginTop:2}}>Up to ${results.aidEligibility.pellAmount.toLocaleString()}/yr</div>}
+                </div>
+                <div style={{background:T.offWhite,borderRadius:12,padding:"14px 16px",border:`1px solid ${T.border}`}}>
+                  <div style={{fontFamily:F.body,fontSize:11,color:T.textLight,textTransform:"uppercase",letterSpacing:.8,fontWeight:500,marginBottom:4}}>Need-Based Aid</div>
+                  <div style={{fontFamily:F.display,fontSize:16,fontWeight:700,color:results.aidEligibility.needBased?T.green:T.textLight}}>
+                    {results.aidEligibility.needBased?"Eligible ✓":"Focus on Merit"}
+                  </div>
+                  <div style={{fontFamily:F.body,fontSize:12,color:T.textMid,marginTop:2}}>{results.aidEligibility.needBased?"Varies by school":"Scholarships & grants"}</div>
+                </div>
+              </div>
+              {/* How to apply */}
+              <div style={{background:"#EEF2FF",borderRadius:14,padding:"16px 20px",border:"1px solid #C7D2FE"}}>
+                <div style={{fontFamily:F.display,fontSize:14,fontWeight:700,color:T.navy,marginBottom:10}}>How to Apply for Financial Aid</div>
+                <div style={{fontFamily:F.body,fontSize:13,color:T.textMid,lineHeight:1.8}}>
+                  <div style={{marginBottom:8}}><span style={{fontWeight:700,color:T.navy}}>1. File the FAFSA</span> — Opens October 1st each year at <span style={{color:T.teal,fontWeight:600}}>studentaid.gov</span>. This is required for ALL federal aid, including Pell Grants, work-study, and federal loans. File as early as possible.</div>
+                  <div style={{marginBottom:8}}><span style={{fontWeight:700,color:T.navy}}>2. Check for the CSS Profile</span> — About 200 private colleges also require the CSS Profile (<span style={{color:T.teal,fontWeight:600}}>cssprofile.collegeboard.org</span>) for institutional aid. Check each school's requirements.</div>
+                  <div style={{marginBottom:8}}><span style={{fontWeight:700,color:T.navy}}>3. Search for Scholarships</span> — Use free scholarship databases like Fastweb, Scholarships.com, and your school's guidance office. Never pay to apply for scholarships.</div>
+                  <div><span style={{fontWeight:700,color:T.navy}}>4. Use Net Price Calculators</span> — Every college has one on their website. It shows your estimated real cost after aid — sticker price is almost never what you actually pay.</div>
+                </div>
+              </div>
+              {results.incomeVal&&results.incomeVal<=60000&&(
+                <div style={{marginTop:12,fontFamily:F.body,fontSize:13,color:T.green,fontWeight:600,textAlign:"center",padding:"8px 0"}}>
+                  💚 Great news: At your income level, many schools on your list could be free or very low cost after aid!
+                </div>
+              )}
+            </div>
+          )}
+
           <div style={{display:"flex",gap:8,marginBottom:20,flexWrap:"wrap"}}>{[["all","All"],["Dream","🌟 Dream"],["Strong Match","🎯 Match"],["Safety","✅ Safety"]].map(([k,l])=>(<button key={k} onClick={()=>setFilter(k)} style={{padding:"7px 18px",fontSize:13,fontFamily:F.body,fontWeight:filter===k?700:500,background:filter===k?T.navy:T.white,border:filter===k?`1px solid ${T.navy}`:`1px solid ${T.border}`,borderRadius:50,color:filter===k?"#FFF":T.textMid,cursor:"pointer",transition:"all 0.2s"}}>{l}</button>))}</div>
           {filtered.map((c,i)=><CollegeCard key={c.name} college={c} index={i}/>)}
           {filtered.length===0&&<p style={{fontFamily:F.body,fontSize:14,color:T.textLight,textAlign:"center",padding:40}}>No schools in this tier — try "All".</p>}
@@ -515,6 +771,9 @@ export default function CollegeAdvisor(){
               📄 Download Report (TXT)
             </button>
           </div>
+
+          {/* Reviews on results page too */}
+          <ReviewSection />
         </div>)}
       </div>
     </div>
