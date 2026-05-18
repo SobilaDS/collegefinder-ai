@@ -198,7 +198,6 @@ const QUESTIONS=[
 const T={navy:"#0B1D3A",navyLight:"#122B52",teal:"#2EC4B6",coral:"#F26B5E",coralDark:"#E05A4E",white:"#FFFFFF",offWhite:"#F7F8FC",border:"#E8ECF4",textDark:"#0B1D3A",textMid:"#4A5568",textLight:"#8896AB",cardShadow:"0 2px 16px rgba(11,29,58,0.06)",cardHover:"0 8px 32px rgba(11,29,58,0.1)",green:"#10B981",amber:"#F59E0B",rose:"#F26B5E"};
 const F={display:"'Sora', sans-serif",body:"'DM Sans', sans-serif"};
 const fmt=n=>n>=1000?`$${(n/1000).toFixed(0)}k`:`$${n}`;
-const Blob=({style})=>(<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style={{position:"absolute",pointerEvents:"none",opacity:0.08,...style}}><path fill={T.teal} d="M44.7,-76.3C58.8,-69.2,71.8,-58.8,79.6,-45.5C87.3,-32.1,89.8,-16.1,88.4,-0.8C87,14.5,81.7,29.1,73.3,41.5C64.9,53.9,53.4,64.2,40.2,71.2C27,78.2,13.5,81.8,-1.3,84.1C-16.1,86.3,-32.2,87.2,-44.6,79.9C-57,72.7,-65.6,57.4,-73.2,42.1C-80.9,26.8,-87.6,11.5,-86.6,-3.1C-85.6,-17.7,-77,-31.4,-66.2,-42.4C-55.4,-53.4,-42.5,-61.6,-29.3,-69.2C-16.1,-76.8,-8,-83.8,3.7,-90C15.5,-96.2,30.7,-83.4,44.7,-76.3Z" transform="translate(100 100)"/></svg>);
 
 function ProgressBar({current,total}){return(<div style={{width:"100%",maxWidth:560,margin:"0 auto 32px"}}><div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}><span style={{fontFamily:F.body,fontSize:12,color:T.textLight,letterSpacing:1.5,fontWeight:500}}>QUESTION {current} OF {total}</span><span style={{fontFamily:F.body,fontSize:12,color:T.teal,fontWeight:700}}>{Math.round((current/total)*100)}%</span></div><div style={{width:"100%",height:6,background:T.border,borderRadius:3,overflow:"hidden"}}><div style={{width:`${(current/total)*100}%`,height:"100%",background:`linear-gradient(90deg, ${T.teal}, #5DE8DA)`,borderRadius:3,transition:"width 0.5s cubic-bezier(0.22,1,0.36,1)"}}/></div></div>)}
 
@@ -370,40 +369,88 @@ export default function CollegeAdvisor(){
     <div style={{minHeight:"100vh",background:T.offWhite,display:"flex",flexDirection:"column",alignItems:"center",boxSizing:"border-box",position:"relative",overflow:"hidden"}}>
       <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
       <style>{`
-        @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
-        @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+        @keyframes slideRight{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:translateX(0)}}
+        @keyframes slideLeft{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+        @keyframes scaleIn{from{opacity:0;transform:scale(0.8)}to{opacity:1;transform:scale(1)}}
+        @keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+        @keyframes float{0%,100%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(-8px) rotate(2deg)}75%{transform:translateY(4px) rotate(-1deg)}}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+        @keyframes gradientMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
         @keyframes spin{to{transform:rotate(360deg)}}
+        @keyframes drawLine{from{width:0}to{width:80px}}
         ::selection{background:rgba(46,196,182,0.2)}
         input::placeholder{color:${T.textLight}}
         *{-webkit-tap-highlight-color:transparent}
       `}</style>
 
       {/* HERO HEADER */}
-      <div style={{width:"100%",background:`linear-gradient(145deg, ${T.navy} 0%, ${T.navyLight} 100%)`,position:"relative",overflow:"hidden"}}>
-        <Blob style={{width:400,top:-100,right:-80}}/><Blob style={{width:300,bottom:-60,left:-60,opacity:0.05}}/>
+      <div style={{width:"100%",background:`linear-gradient(160deg, #070E1A 0%, ${T.navy} 40%, ${T.navyLight} 100%)`,position:"relative",overflow:"hidden"}}>
+        {/* Subtle geometric accents instead of blobs */}
+        <div style={{position:"absolute",top:0,left:0,right:0,bottom:0,pointerEvents:"none",overflow:"hidden"}}>
+          <div style={{position:"absolute",top:"10%",right:"8%",width:300,height:300,borderRadius:"50%",border:"1px solid rgba(46,196,182,0.06)",animation:"scaleIn 2s ease-out"}}/>
+          <div style={{position:"absolute",top:"15%",right:"12%",width:200,height:200,borderRadius:"50%",border:"1px solid rgba(46,196,182,0.04)",animation:"scaleIn 2.5s ease-out"}}/>
+          <div style={{position:"absolute",bottom:"5%",left:"5%",width:250,height:250,borderRadius:"50%",border:"1px solid rgba(242,107,94,0.04)",animation:"scaleIn 3s ease-out"}}/>
+          {/* Animated gradient line */}
+          <div style={{position:"absolute",top:"50%",left:0,right:0,height:1,background:"linear-gradient(90deg, transparent, rgba(46,196,182,0.08), transparent)",animation:"shimmer 6s linear infinite",backgroundSize:"200% 100%"}}/>
+        </div>
+
         <div style={{maxWidth:720,margin:"0 auto",padding:"28px 24px 20px",position:"relative",zIndex:1}}>
-          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:step===-1?0:16,flexWrap:"wrap",gap:8}}>
-            <div style={{fontFamily:F.display,fontSize:18,fontWeight:700,color:T.white,letterSpacing:-.5}}><span style={{color:T.teal}}>●</span> CollegeFinder AI</div>
-            <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
-              <span style={{fontFamily:F.body,fontSize:11,color:"rgba(255,255,255,0.35)",background:"rgba(255,255,255,0.06)",padding:"4px 12px",borderRadius:50}}>
-                {apiStatus==="loading"&&<span style={{display:"inline-block",width:8,height:8,border:"2px solid rgba(255,255,255,0.2)",borderTopColor:T.teal,borderRadius:"50%",animation:"spin 0.8s linear infinite",marginRight:6,verticalAlign:"middle"}}/>}
-                {dbLabel}
-              </span>
-              {results&&<button onClick={restart} style={{fontFamily:F.body,fontSize:13,color:"rgba(255,255,255,0.5)",background:"rgba(255,255,255,0.08)",border:"1px solid rgba(255,255,255,0.1)",borderRadius:50,padding:"6px 16px",cursor:"pointer",fontWeight:500}}>↻ Start Over</button>}
+          {/* Centered header on welcome, top bar on questions/results */}
+          {step===-1&&!results?(
+            <div style={{textAlign:"center",marginBottom:0}}>
+              <div style={{fontFamily:F.display,fontSize:36,fontWeight:800,color:T.white,letterSpacing:-.5,animation:"fadeUp 0.6s ease-out"}}>CollegeFinder <span style={{color:T.teal}}>AI</span></div>
+              <div style={{animation:"fadeIn 0.6s ease-out 0.3s both",marginTop:8}}>
+                <span style={{fontFamily:F.body,fontSize:11,color:"rgba(255,255,255,0.35)",background:"rgba(255,255,255,0.06)",padding:"4px 12px",borderRadius:50}}>
+                  {apiStatus==="loading"&&<span style={{display:"inline-block",width:8,height:8,border:"2px solid rgba(255,255,255,0.2)",borderTopColor:T.teal,borderRadius:"50%",animation:"spin 0.8s linear infinite",marginRight:6,verticalAlign:"middle"}}/>}
+                  {dbLabel}
+                </span>
+              </div>
             </div>
+          ):(
+            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:16,flexWrap:"wrap",gap:8}}>
+              <div style={{fontFamily:F.display,fontSize:22,fontWeight:800,color:T.white,letterSpacing:-.5}}>CollegeFinder <span style={{color:T.teal}}>AI</span></div>
+              <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+                <span style={{fontFamily:F.body,fontSize:11,color:"rgba(255,255,255,0.35)",background:"rgba(255,255,255,0.06)",padding:"4px 12px",borderRadius:50}}>
+                  {apiStatus==="loading"&&<span style={{display:"inline-block",width:8,height:8,border:"2px solid rgba(255,255,255,0.2)",borderTopColor:T.teal,borderRadius:"50%",animation:"spin 0.8s linear infinite",marginRight:6,verticalAlign:"middle"}}/>}
+                  {dbLabel}
+                </span>
+                {results&&<button onClick={restart} style={{fontFamily:F.body,fontSize:13,color:"rgba(255,255,255,0.5)",background:"rgba(255,255,255,0.08)",border:"1px solid rgba(255,255,255,0.1)",borderRadius:50,padding:"6px 16px",cursor:"pointer",fontWeight:500}}>↻ Start Over</button>}
+              </div>
+            </div>
+          )}
           </div>
         </div>
 
-        {/* Welcome */}
+        {/* Welcome — staggered entrance animations */}
         {step===-1&&!results&&(
-          <div style={{textAlign:"center",maxWidth:560,margin:"0 auto",padding:"20px 24px 60px",animation:"fadeUp 0.6s ease-out",position:"relative",zIndex:1}}>
-            <div style={{fontSize:72,marginBottom:20,animation:"float 4s ease-in-out infinite"}}>🎓</div>
-            <h1 style={{fontFamily:F.display,fontSize:44,fontWeight:800,color:T.white,lineHeight:1.1,marginBottom:16,letterSpacing:-1.5}}>Where Your Scores<br/><span style={{color:T.teal}}>Meet Your Vibe.</span></h1>
-            <p style={{fontFamily:F.body,fontSize:16,color:"rgba(255,255,255,0.55)",lineHeight:1.7,marginBottom:12,maxWidth:440,marginLeft:"auto",marginRight:"auto"}}>Not just rankings and acceptance rates. We match you with schools where you'll actually <span style={{color:"#FFF",fontWeight:600}}>belong</span>.</p>
-            <div style={{display:"flex",justifyContent:"center",gap:8,marginBottom:36,flexWrap:"wrap"}}>{["Campus energy","Social vibe","Stress culture","Food & dining","Personality fit"].map(t=>(<span key={t} style={{fontFamily:F.body,fontSize:12,color:"rgba(255,255,255,0.4)",padding:"5px 14px",background:"rgba(255,255,255,0.06)",border:"1px solid rgba(255,255,255,0.1)",borderRadius:50,fontWeight:500}}>{t}</span>))}</div>
-            <button onClick={()=>setStep(0)} style={{padding:"16px 48px",fontSize:16,fontWeight:700,fontFamily:F.body,background:T.coral,border:"none",borderRadius:50,color:"#FFF",cursor:"pointer",boxShadow:"0 4px 24px rgba(242,107,94,0.4)",transition:"all 0.3s",letterSpacing:.3}} onMouseEnter={e=>{e.target.style.transform="translateY(-2px)";e.target.style.background=T.coralDark}} onMouseLeave={e=>{e.target.style.transform="translateY(0)";e.target.style.background=T.coral}}>Start Your Journey →</button>
-            <p style={{fontFamily:F.body,fontSize:12,color:"rgba(255,255,255,0.25)",marginTop:20}}>10 questions · Instant results · Powered by U.S. Dept. of Education data</p>
-            <div style={{display:"flex",justifyContent:"center",gap:40,marginTop:32,flexWrap:"wrap"}}>{[{n:apiStatus==="loaded"?colleges.length.toLocaleString():"1,900+",l:"Colleges"},{n:"100%",l:"Free"},{n:"10",l:"Questions"},{n:"Instant",l:"Results"}].map((s,i)=>(<div key={i} style={{textAlign:"center"}}><div style={{fontFamily:F.display,fontSize:26,fontWeight:800,color:T.teal}}>{s.n}</div><div style={{fontFamily:F.body,fontSize:12,color:"rgba(255,255,255,0.35)",fontWeight:500}}>{s.l}</div></div>))}</div>
+          <div style={{textAlign:"center",maxWidth:600,margin:"0 auto",padding:"40px 24px 70px",position:"relative",zIndex:1}}>
+            <div style={{fontSize:72,marginBottom:24,animation:"scaleIn 0.8s cubic-bezier(0.34,1.56,0.64,1)",filter:"drop-shadow(0 8px 24px rgba(46,196,182,0.2))"}}>🎓</div>
+            <div style={{animation:"fadeUp 0.7s ease-out 0.2s both"}}>
+              <h1 style={{fontFamily:F.display,fontSize:34,fontWeight:700,color:T.white,lineHeight:1.15,marginBottom:0,letterSpacing:-1}}>AI-Powered College</h1>
+            </div>
+            <div style={{animation:"fadeUp 0.7s ease-out 0.4s both"}}>
+              <h1 style={{fontFamily:F.display,fontSize:34,fontWeight:700,lineHeight:1.15,marginBottom:20,letterSpacing:-1,background:`linear-gradient(135deg, ${T.teal}, #5DE8DA, ${T.teal})`,backgroundSize:"200% auto",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",animation:"gradientMove 4s ease infinite"}}>Matching, Personalized to You.</h1>
+            </div>
+            {/* Animated underline */}
+            <div style={{animation:"fadeIn 1s ease-out 0.6s both",display:"flex",justifyContent:"center",marginBottom:24}}>
+              <div style={{height:3,borderRadius:2,background:`linear-gradient(90deg, transparent, ${T.teal}, transparent)`,animation:"drawLine 1s ease-out 0.8s both"}}/>
+            </div>
+            <div style={{animation:"fadeUp 0.7s ease-out 0.7s both"}}>
+              <p style={{fontFamily:F.body,fontSize:17,color:"rgba(255,255,255,0.5)",lineHeight:1.7,marginBottom:16,maxWidth:460,marginLeft:"auto",marginRight:"auto"}}>Not just rankings and acceptance rates. We match you with schools where you'll actually <span style={{color:"#FFF",fontWeight:600}}>belong</span>.</p>
+            </div>
+            <div style={{animation:"fadeUp 0.6s ease-out 0.9s both",display:"flex",justifyContent:"center",gap:8,marginBottom:40,flexWrap:"wrap"}}>
+              {["Campus energy","Social vibe","Stress culture","Food & dining","Personality fit"].map((t,i)=>(<span key={t} style={{fontFamily:F.body,fontSize:12,color:"rgba(255,255,255,0.4)",padding:"6px 16px",background:"rgba(255,255,255,0.04)",border:"1px solid rgba(255,255,255,0.08)",borderRadius:50,fontWeight:500,animation:`fadeIn 0.5s ease-out ${1+i*0.1}s both`}}>{t}</span>))}
+            </div>
+            <div style={{animation:"scaleIn 0.6s cubic-bezier(0.34,1.56,0.64,1) 1.1s both"}}>
+              <button onClick={()=>setStep(0)} style={{padding:"18px 56px",fontSize:17,fontWeight:700,fontFamily:F.body,background:T.coral,border:"none",borderRadius:50,color:"#FFF",cursor:"pointer",boxShadow:"0 6px 30px rgba(242,107,94,0.4)",transition:"all 0.3s",letterSpacing:.3,position:"relative",overflow:"hidden"}} onMouseEnter={e=>{e.target.style.transform="translateY(-3px) scale(1.02)";e.target.style.boxShadow="0 10px 40px rgba(242,107,94,0.5)"}} onMouseLeave={e=>{e.target.style.transform="translateY(0) scale(1)";e.target.style.boxShadow="0 6px 30px rgba(242,107,94,0.4)"}}>Start Your Journey →</button>
+            </div>
+            <div style={{animation:"fadeIn 0.6s ease-out 1.4s both"}}>
+              <p style={{fontFamily:F.body,fontSize:12,color:"rgba(255,255,255,0.2)",marginTop:24}}>10 questions · Instant results · Powered by U.S. Dept. of Education data</p>
+            </div>
+            <div style={{animation:"fadeUp 0.6s ease-out 1.6s both",display:"flex",justifyContent:"center",gap:48,marginTop:36,flexWrap:"wrap"}}>
+              {[{n:apiStatus==="loaded"?colleges.length.toLocaleString():"1,900+",l:"Colleges"},{n:"100%",l:"Free"},{n:"10",l:"Questions"},{n:"Instant",l:"Results"}].map((s,i)=>(<div key={i} style={{textAlign:"center",animation:`fadeUp 0.5s ease-out ${1.7+i*0.1}s both`}}><div style={{fontFamily:F.display,fontSize:28,fontWeight:800,color:T.teal}}>{s.n}</div><div style={{fontFamily:F.body,fontSize:11,color:"rgba(255,255,255,0.3)",fontWeight:500,marginTop:2,textTransform:"uppercase",letterSpacing:1}}>{s.l}</div></div>))}</div>
           </div>
         )}
 
